@@ -14,14 +14,16 @@ A practice player for hustle dancers. It picks tracks by tempo (BPM) and plays t
 - **"Bring the action" signal** — plays when the track changes automatically (the track ended or the 90 seconds ran out). Manual skips are instant and silent. A default sound is bundled; you can pick your own file (kept in IndexedDB).
 - **Tracks** — the whole database with search, sorting, an "All / Likes / Dislikes" filter, click-to-play and a link to the track in Yandex Music.
 - **Likes and dislikes** — a like just marks a track. A disliked track never enters the player but stays in the list. Stored in the browser.
-- **Repeater** — loop an A–B section of **your own audio file**. Yandex tracks are not available there because the widget cannot seek.
+- **Repeater** (`#repeater`) — set A–B boundaries in your own audio file, name the section and add it to the list. Play loops that section. Selecting its name loads the range without playback. The pencil lets you rename, update the range or delete a section. The browser remembers the last track and its sections. Export a project before switching tracks to keep a copy.
+- **.repmus projects** — download and reopen a project through the repeater’s file picker. An uncompressed ZIP contains the original audio and `markup.json` (v1, named ranges in seconds, current A–B and signal setting). The repeater supports local files only because the Yandex widget cannot seek.
+- **Rhythm trainer** (`#trainer`) — load a local audio file to estimate the BPM and the start of a 32-beat phrase, follow four rows of eight counts and find changes in sound at phrase boundaries (◆). Select a phrase to hear the preceding eight counts or hide the count and tap “Вот раз!” on each phrase start. Feedback uses the estimated grid. Adjust the BPM and first beat manually for uneven intros or extra bars. Tempo changes can cause drift. Files stay local and are released on reload.
 - **Widget display** — the Yandex widget can be a floating window, embedded in the player card, a small "Yandex Music" button, or fully hidden (palette menu → "Yandex widget").
 - **Clear error messages** — the app detects an insecure (http) page, an unreachable Yandex Music, a track that will not start, 30-second previews (no login or Plus subscription) and unavailable tracks, and tells you what to do.
 - **Themes** — light, dark or system, plus five muted accents. The UI is responsive and works on phones.
 
 ## Quick start
 
-Requires Node.js 22+.
+Requires Node.js 22.18+.
 
 ```bash
 cd app
@@ -35,10 +37,11 @@ npm run dev          # http://localhost:5173
 | `npm run build` | static build into `app/dist` — host it anywhere |
 | `npm run build:html` | the whole app as a single `index.html` in the project root (~0.9 MB) |
 | `npm run lint` | lint |
+| `npm test` | test rhythm analysis and .repmus projects |
 
 Things to know:
 
-- The page must be opened over **http(s)**, from a host or a local server. Opening `index.html` as a file (`file://`) loads the UI, but the Yandex widget will not accept commands.
+- The Yandex widget requires **http(s)**. The rhythm trainer works offline when you open the standalone `index.html` produced by `npm run build:html`.
 - The widget only plays on a **secure context**: `localhost` or `https`. Over plain `http://<ip>` it answers `STOPPED`. For testing on other devices, serve the dev server over https (see below).
 - Full tracks need a browser logged in to Yandex Music with a **Plus** subscription. Without it you get 30-second previews. If the browser blocks third-party cookies, the widget may not recognise your account.
 
@@ -55,7 +58,7 @@ If `app/.cert/key.pem` and `app/.cert/cert.pem` exist, the dev server starts ove
 
 ## Deployment
 
-`.github/workflows/deploy.yml` runs on every push and pull request: install, lint, build. A push to `main` additionally publishes `app/dist` to **GitHub Pages**.
+`.github/workflows/deploy.yml` runs on every push and pull request: install, lint, test, build. A push to `main` additionally publishes `app/dist` to **GitHub Pages**.
 
 To enable it in your own fork: *Settings → Pages → Build and deployment → Source: GitHub Actions*. The build uses relative asset paths (`base: "./"`), so it works under any sub-path.
 

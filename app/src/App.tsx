@@ -2,6 +2,7 @@ import { useEffect } from "react"
 import { ThemeMenu } from "@/components/theme-menu"
 import { PlayerPage } from "@/pages/player-page"
 import { TracksPage } from "@/pages/tracks-page"
+import { TrainerPage } from "@/pages/trainer-page"
 import { RepeaterPage } from "@/pages/repeater-page"
 import { setPage, usePage, type PageId } from "@/lib/nav"
 import { YmWidgetDock } from "@/components/ym-widget-frame"
@@ -14,15 +15,16 @@ import { cn } from "@/lib/utils"
 const PAGES: { id: PageId; label: string }[] = [
   { id: "tracks", label: "Треки" },
   { id: "repeater", label: "Репитер" },
+  { id: "trainer", label: "Тренажёр" },
 ]
 
 export default function App() {
   const page = usePage()
   const { ymView } = useSettings()
   // Что занимает правый нижний угол: окно виджета или только кнопка — под это отступ у футера
-  // (в репитере виджета нет)
-  const cornerWindow = page !== "repeater" && (ymView === "float" || (ymView === "embed" && page !== "player"))
-  const cornerButton = ymView === "button" && page !== "repeater"
+  const localAudio = page === "repeater" || page === "trainer"
+  const cornerWindow = !localAudio && (ymView === "float" || (ymView === "embed" && page !== "player"))
+  const cornerButton = ymView === "button" && !localAudio
 
   useEffect(() => {
     initSignal()
@@ -31,8 +33,8 @@ export default function App() {
   return (
     <div className="min-h-svh">
       <header className="sticky top-0 z-40 border-b border-border/60 bg-background/80 backdrop-blur-md">
-        <div className="mx-auto flex h-16 max-w-6xl items-center gap-6 px-6 sm:gap-10">
-          <nav className="flex h-full items-stretch gap-5 sm:gap-7">
+        <div className="mx-auto flex h-16 max-w-6xl items-center gap-2 px-3 sm:gap-10 sm:px-6">
+          <nav className="flex h-full items-stretch gap-3 sm:gap-7">
             <button
               onClick={() => setPage("player")}
               className={cn(
@@ -40,7 +42,7 @@ export default function App() {
                 page === "player" ? "text-foreground" : "text-foreground/70 hover:text-foreground",
               )}
             >
-              Hustle <span className="text-primary">YM</span>Player
+              <span className="sr-only min-[480px]:not-sr-only">Hustle </span><span className="text-primary">YM</span>Player
               <span className={cn("absolute inset-x-0 -bottom-px h-px bg-foreground transition-opacity", page === "player" ? "opacity-100" : "opacity-0")} />
             </button>
             {PAGES.map((p) => (
@@ -48,7 +50,7 @@ export default function App() {
                 key={p.id}
                 onClick={() => setPage(p.id)}
                 className={cn(
-                  "relative text-sm transition-colors",
+                  "relative text-xs transition-colors min-[380px]:text-sm",
                   page === p.id ? "text-foreground" : "text-muted-foreground hover:text-foreground",
                 )}
               >
@@ -63,10 +65,11 @@ export default function App() {
         </div>
       </header>
 
-      <main className="mx-auto max-w-6xl px-6 py-12">
+      <main className={cn("mx-auto max-w-6xl px-6 py-12", localAudio && "max-sm:px-4 max-sm:py-8")}>
         {page === "player" && <PlayerPage />}
         {page === "repeater" && <RepeaterPage />}
         {page === "tracks" && <TracksPage />}
+        <TrainerPage active={page === "trainer"} />
       </main>
 
       {/* Отступы — чтобы окно виджета или кнопка в углу не закрывали текст */}
@@ -88,7 +91,7 @@ export default function App() {
       <YmWidgetDock />
 
       {/* Инструкция «как слушать целиком»: сама открывается при первом заходе */}
-      <YmHelpDialog />
+      {!localAudio && location.protocol !== "file:" && <YmHelpDialog />}
     </div>
   )
 }

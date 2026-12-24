@@ -1,8 +1,8 @@
 import { useSyncExternalStore } from "react"
 
-export type PageId = "player" | "tracks" | "repeater"
+export type PageId = "player" | "tracks" | "repeater" | "trainer"
 
-let page: PageId = "player"
+let page: PageId = location.hash === "#trainer" ? "trainer" : location.hash === "#repeater" ? "repeater" : "player"
 const listeners = new Set<() => void>()
 
 export function setPage(next: PageId) {
