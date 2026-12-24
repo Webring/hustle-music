@@ -70,7 +70,7 @@ export function YmWidgetSlot({ className }: { className?: string }) {
 // float — окно в углу; embed — поверх слота в карточке плеера (на других страницах — в углу);
 // button и hidden — виджет прозрачный, но на экране (display:none браузер может притормозить).
 // В button остаётся кнопка «Яндекс Музыка»: открывает виджет, чтобы войти в аккаунт или поменять громкость.
-// В репитере ЯМ не участвует — там виджет и кнопка скрыты в любом режиме (iframe не выгружаем).
+// В репитере и тренажёре ЯМ не участвует — там виджет и кнопка скрыты в любом режиме (iframe не выгружаем).
 export function YmWidgetDock() {
   const { ymView } = useSettings()
   const currentSlot = useSlot()
@@ -78,7 +78,8 @@ export function YmWidgetDock() {
   const ref = useRef<HTMLElement>(null)
   const [peekFor, setPeekFor] = useState<string | null>(null) // открыт ли скрытый виджет; сбрасывается при смене режима
   const peek = peekFor === ymView
-  const offPage = usePage() === "repeater"
+  const page = usePage()
+  const offPage = page === "repeater" || page === "trainer"
   const concealed = ymView === "button" || ymView === "hidden"
   const hidden = offPage || (concealed && !peek)
 
